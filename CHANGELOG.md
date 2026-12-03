@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.12.0] - 2026-12-02
 
+### Added
+
+- `build.gradle.kts` imports `com.pambrose.common-utils:common-utils-bom` as a platform (new catalog entry `common-utils-bom`, at the `utils` version). This keeps every common-utils module on 5.5.0, including `grpc-utils`, which prometheus-proxy 4.8.0 would otherwise hold at 5.4.0.
+
 ### Changed
 
 - Bumped dependencies: `readingbat-core` / `readingbat-kotest` 3.5.0 → 3.7.0, `core-utils` 5.1.1 → 5.5.0, Kotlin 2.4.21 → 2.5.0, Ktor 3.6.0 → 3.6.2, Kotest 6.2.5 → 6.2.7, `kotlin-logging` 8.0.4 → 8.0.7, detekt 2.0.0-alpha.6 → 2.0.0-alpha.7, and the ben-manes versions plugin 0.66.0 → 0.67.0.

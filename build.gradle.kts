@@ -20,6 +20,9 @@ application {
 }
 
 dependencies {
+  // prometheus-proxy (via readingbat-core) still asks for common-utils 5.4.0; the BOM keeps every
+  // common-utils module, grpc-utils included, on the catalog's utils version.
+  implementation(platform(libs.common.utils.bom))
   implementation(libs.readingbat.core)
   implementation(libs.core.utils)
   implementation(libs.kotlin.logging)

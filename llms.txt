@@ -21,7 +21,7 @@ ReadingBat Template provides a starting point for educators to create their own 
 - src/main/kotlin/Content.kt: Central content definition using the readingBatContent DSL
 - src/main/kotlin/ContentServer.kt: Server entry point (delegates to ReadingBatServer)
 - src/test/kotlin/ContentTests.kt: Kotest-based tests that verify all challenges
-- build.gradle.kts: Gradle build script (group/version live in gradle.properties); applies detekt and kotlinter plugins, and gives dependencyUpdates a custom outputFormatter that lists only outdated dependencies
+- build.gradle.kts: Gradle build script (group/version live in gradle.properties); applies detekt and kotlinter plugins, imports the common-utils BOM as a platform so every common-utils module matches the catalog's utils version, and gives dependencyUpdates a custom outputFormatter that lists only outdated dependencies
 - gradle.properties: Project group and version; daemon, build cache, and configuration cache enabled; Gradle/Kotlin daemon JVM args (4 GB heap)
 - settings.gradle.kts: Repository configuration with FAIL_ON_PROJECT_REPOS enforcement
 - gradle/libs.versions.toml: Dependency version catalog with [bundles] testing group; also tracks jvm, gradle-wrapper, detekt, and kotlinter versions consumed by build.gradle.kts and Makefile

@@ -2,12 +2,13 @@
 
 ## v1.12.0 — 2026-12-02
 
-A dependency-refresh release on top of 1.11.0. There are no DSL, content, build-logic, or runtime source changes. Existing `Content.kt` definitions compile and run unchanged, and the build still targets **JDK 25**. The minor-version bump reflects the readingbat-core minor bump (3.5.0 → 3.7.0) and the Kotlin 2.5 line.
+A dependency-refresh release on top of 1.11.0. There are no DSL, content, or runtime source changes. The only build change imports the common-utils BOM so that every common-utils module resolves to 5.5.0. Existing `Content.kt` definitions compile and run unchanged, and the build still targets **JDK 25**. The minor-version bump reflects the readingbat-core minor bump (3.5.0 → 3.7.0) and the Kotlin 2.5 line.
 
 ### Highlights
 
 - **readingbat-core / readingbat-kotest 3.5.0 → 3.7.0.** No call-site changes were required. `correctAnswers()` is still a suspend function, so `ContentTests.kt` keeps its `runBlocking { … }` wrapper.
-- **core-utils 5.1.1 → 5.5.0.** A minor bump within the 5.x line. `Content.kt` (`FileSystemSource`, `GitHubRepo`, `OwnerType`) and `ContentTests.kt` (`toDoubleQuoted`) compile unchanged.
+- **core-utils 5.1.1 → 5.5.0.** A minor bump within the 5.x line. `Content.kt` (`FileSystemSource`, `GitHubRepo`, `OwnerType`) and `ContentTests.kt` (`toDoubleQuoted`) compile unchanged. readingbat-core 3.7.0 also requires 5.5.0 for every common-utils module it declares.
+- **The common-utils BOM keeps every module on 5.5.0.** prometheus-proxy 4.8.0, which readingbat-core pulls in and which is the latest release, still asks for common-utils 5.4.0. Without the BOM, `grpc-utils` would stay at 5.4.0, because only prometheus-proxy requests it. `build.gradle.kts` now imports `com.pambrose.common-utils:common-utils-bom` as a platform at the catalog's `utils` version (new catalog entry `common-utils-bom`), so every common-utils module resolves to 5.5.0 on both the runtime and test classpaths.
 - **Kotlin 2.4.21 → 2.5.0.** A minor bump. The `-Xreturn-value-checker=check` compiler flag on `compileKotlin` still reports nothing, and main and test sources compile with no warnings.
 - **Gradle 9.8.1 → 9.9.3.** The wrapper jar, `gradle-wrapper.properties`, and the `gradle-wrapper` catalog key moved together via `make upgrade-wrapper`. `gradlew` and `gradlew.bat` are unchanged by this Gradle version. The configuration cache still stores and reuses entries.
 - **The Gradle deprecation warning is gone.** detekt 2.0.0-alpha.7 no longer calls `Configuration.setVisible()`, so builds stop printing "Deprecated Gradle features were used in this build, making it incompatible with Gradle 10". `--warning-mode all` reports nothing.
@@ -32,14 +33,14 @@ Unchanged from 1.11.0: kotlinter and the JDK toolchain.
 
 ### Upgrade Notes
 
-- No source changes are required for forks that track this template. This release touches only `gradle/libs.versions.toml`, `gradle/wrapper/*`, `gradle.properties`, and the docs.
-- **The `common-utils` modules no longer all come from one release.** readingbat-core 3.7.0 is built against `common-utils` 5.4.0, while the catalog asks for 5.5.0. Gradle's conflict resolution picks 5.5.0 for every module both sides request (`core-utils`, `guava-utils`, `service-utils`, and others). `grpc-utils` stays at 5.4.0, because only `prometheus-proxy` 4.8.0 (pulled in by readingbat-core) depends on it. Tests and the running server show no problems with this mix. Forks that pin `utils` to their own version should check `./gradlew dependencyInsight --configuration runtimeClasspath --dependency com.pambrose.common-utils`.
+- No source changes are required for forks that track this template. This release touches only `build.gradle.kts` (the BOM platform), `gradle/libs.versions.toml`, `gradle/wrapper/*`, `gradle.properties`, and the docs.
+- **The `utils` catalog version now sets every common-utils module.** That includes modules that are only reached transitively, such as `grpc-utils`. Forks that pin `utils` to their own version get that version across the board.
 - **Re-run `./gradlew --version` after pulling** so the new wrapper (9.9.3) downloads on first use.
 - JDK 25 is still required, unchanged since 1.8.0.
 
 ### Verification
 
-- `./gradlew dependencyInsight` shows readingbat-core resolving to 3.7.0, Ktor (`ktor-server-core`) to 3.6.2, and the `common-utils` modules to 5.5.0 except `grpc-utils` at 5.4.0, as described above.
+- `./gradlew dependencyInsight` shows readingbat-core resolving to 3.7.0 and Ktor (`ktor-server-core`) to 3.6.2. Every `common-utils` module on `runtimeClasspath` and `testRuntimeClasspath` resolves to 5.5.0, and `grpc-utils` goes 5.4.0 → 5.5.0 through the BOM constraint.
 - `make tests` (`./gradlew --rerun-tasks check`): BUILD SUCCESSFUL. All three `ContentTests` specs pass (`Test all challenges`, `Test with correct answers`, `Test individual challenges`).
 - `make lint` (`./gradlew lintKotlin detekt`): BUILD SUCCESSFUL. A rerun with `--warning-mode all` prints no deprecation warnings.
 - `make uberjar` (`./gradlew buildFatJar`): BUILD SUCCESSFUL and produces `build/libs/server.jar`. `java -jar build/libs/server.jar` starts in about 2s, and `/`, `/content/python`, `/content/java`, and `/content/kotlin` all return 200 with no exceptions in the log.

@@ -12,6 +12,7 @@ utils = "5.5.0"
 versions = "0.67.0"
 
 [libraries]
+common-utils-bom = { module = "com.pambrose.common-utils:common-utils-bom", version.ref = "utils" }
 core-utils = { module = "com.pambrose.common-utils:core-utils", version.ref = "utils" }
 kotlin-logging = { module = "io.github.oshai:kotlin-logging-jvm", version.ref = "logging" }
 readingbat-core = { module = "com.readingbat:readingbat-core", version.ref = "readingbat" }
