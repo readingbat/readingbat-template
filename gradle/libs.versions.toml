@@ -1,15 +1,15 @@
 [versions]
-detekt = "2.0.0-alpha.6"
-gradle-wrapper = "9.8.1"
+detekt = "2.0.0-alpha.7"
+gradle-wrapper = "9.9.3"
 jvm = "25"
-kotest = "6.2.5"
-kotlin = "2.4.21"
+kotest = "6.2.7"
+kotlin = "2.5.0"
 kotlinter = "5.7.0"
-ktor = "3.6.0"
-logging = "8.0.4"
-readingbat = "3.5.0"
-utils = "5.1.1"
-versions = "0.66.0"
+ktor = "3.6.2"
+logging = "8.0.7"
+readingbat = "3.7.0"
+utils = "5.5.0"
+versions = "0.67.0"
 
 [libraries]
 core-utils = { module = "com.pambrose.common-utils:core-utils", version.ref = "utils" }

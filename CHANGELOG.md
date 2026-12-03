@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.12.0] - 2026-12-02
+
+### Changed
+
+- Bumped dependencies: `readingbat-core` / `readingbat-kotest` 3.5.0 → 3.7.0, `core-utils` 5.1.1 → 5.5.0, Kotlin 2.4.21 → 2.5.0, Ktor 3.6.0 → 3.6.2, Kotest 6.2.5 → 6.2.7, `kotlin-logging` 8.0.4 → 8.0.7, detekt 2.0.0-alpha.6 → 2.0.0-alpha.7, and the ben-manes versions plugin 0.66.0 → 0.67.0.
+- Upgraded the Gradle wrapper 9.8.1 → 9.9.3 (`gradle-wrapper.properties`, `gradle-wrapper.jar`, and the `gradle-wrapper` key in `gradle/libs.versions.toml`).
+- Bumped the project version 1.11.0 → 1.12.0 in `gradle.properties`.
+
+### Fixed
+
+- Builds no longer print "Deprecated Gradle features were used in this build". detekt 2.0.0-alpha.7 stopped calling the deprecated `Configuration.setVisible()`.
+
 ## [1.11.0] - 2026-10-13
 
 ### Added
@@ -132,6 +144,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Upgrades to Kotlin 2.1.0 / Ktor 3.0.1, `readingbat-core` 2.0.0, and various jar refreshes.
 
+[1.12.0]: https://github.com/readingbat/readingbat-template/compare/1.11.0...1.12.0
 [1.11.0]: https://github.com/readingbat/readingbat-template/compare/1.10.0...1.11.0
 [1.10.0]: https://github.com/readingbat/readingbat-template/compare/1.9.1...1.10.0
 [1.9.1]: https://github.com/readingbat/readingbat-template/compare/1.9.0...1.9.1
