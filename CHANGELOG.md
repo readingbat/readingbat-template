@@ -5,7 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.13.0] - 2026-12-20
+
+### Changed
+
+- Bumped `readingbat-core` / `readingbat-kotest` 3.7.0 → 3.8.0, whose prometheus-proxy 4.11.0 is a security release, and `core-utils` 5.5.0 → 6.1.0, the common-utils version readingbat-core 3.8.0 is built on: 6.x isn't binary compatible with 5.x, so the two move together. Kotest 6.2.7 → 6.3.0 and Ktor 3.6.2 → 3.6.3 match what readingbat-core 3.8.0 brings.
+- Bumped the lint plugins: Kotlinter 5.7.0 → 6.0.0 (now running ktlint 1.8.0) and detekt 2.0.0-alpha.7 → 2.0.0-alpha.8. Both pass on the existing sources with no changes.
+- Upgraded the Gradle wrapper 9.9.3 → 9.9.4 (`gradle-wrapper.properties` and the `gradle-wrapper` key in `gradle/libs.versions.toml`). `gradle-wrapper.jar`, `gradlew`, and `gradlew.bat` are unchanged by this Gradle version.
+- Reworded the comment on the common-utils BOM line in `build.gradle.kts`. prometheus-proxy 4.11.0 asks for common-utils 6.1.0 itself, so the BOM no longer overrides anything; it stays to keep every module on the catalog's `utils` version.
+- Bumped the project version 1.12.0 → 1.13.0 in `gradle.properties`.
 
 ### Fixed
 
@@ -154,6 +162,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Upgrades to Kotlin 2.1.0 / Ktor 3.0.1, `readingbat-core` 2.0.0, and various jar refreshes.
 
+[1.13.0]: https://github.com/readingbat/readingbat-template/compare/1.12.0...1.13.0
 [1.12.0]: https://github.com/readingbat/readingbat-template/compare/1.11.0...1.12.0
 [1.11.0]: https://github.com/readingbat/readingbat-template/compare/1.10.0...1.11.0
 [1.10.0]: https://github.com/readingbat/readingbat-template/compare/1.9.1...1.10.0
