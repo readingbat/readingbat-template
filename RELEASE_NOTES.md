@@ -1,5 +1,59 @@
 # Release Notes
 
+## v1.13.0 — 2026-12-20
+
+A dependency-refresh release on top of 1.12.0, plus a fix so test stderr reaches the console. There are no DSL, content, or runtime source changes. Existing `Content.kt` definitions compile and run unchanged, and the build still targets **JDK 25**. The minor-version bump reflects the readingbat-core minor bump (3.7.0 → 3.8.0) and the core-utils major-version jump (5.5.0 → 6.1.0).
+
+### Highlights
+
+- **readingbat-core / readingbat-kotest 3.7.0 → 3.8.0.** No call-site changes were required. readingbat-core 3.8.0 brings prometheus-proxy 4.11.0, a security release. `correctAnswers()` is still a suspend function, so `ContentTests.kt` keeps its `runBlocking { … }` wrapper.
+- **core-utils 5.5.0 → 6.1.0.** readingbat-core 3.8.0 is built on common-utils 6.1.0, and 6.x isn't binary compatible with 5.x, so `utils` has to move with it. `Content.kt` (`FileSystemSource`, `GitHubRepo`, `OwnerType`) and `ContentTests.kt` (`toDoubleQuoted`) compile unchanged.
+- **The whole classpath agrees on common-utils 6.1.0 without help.** prometheus-proxy 4.11.0 asks for 6.1.0 itself, so `grpc-utils` no longer needs the BOM to lift it. The BOM line stays in `build.gradle.kts` so the catalog's `utils` version keeps setting every module, and its comment now says why.
+- **Test stderr shows in the console.** `testLogging` listed `STANDARD_ERROR` and then set `showStandardStreams = false`, which removes both stream events. Anything a test wrote to stderr reached only the JUnit XML report. Stderr now prints; stdout stays hidden.
+- **Kotlinter 5.7.0 → 6.0.0.** A major bump to the plugin, which now runs ktlint 1.8.0. `make lint` passes on the existing sources and `.editorconfig` with no changes.
+- **detekt 2.0.0-alpha.7 → 2.0.0-alpha.8.** `--warning-mode all` still reports no deprecations.
+- **Gradle 9.9.3 → 9.9.4.** `gradle-wrapper.properties` and the `gradle-wrapper` catalog key moved via `make upgrade-wrapper`. `gradle-wrapper.jar`, `gradlew`, and `gradlew.bat` are unchanged by this Gradle version.
+- **Ktor 3.6.2 → 3.6.3 and Kotest 6.2.7 → 6.3.0**, matching what readingbat-core 3.8.0 brings.
+
+### Dependencies
+
+| Library          | Version       |
+|------------------|---------------|
+| Kotlin           | 2.5.0         |
+| Ktor             | 3.6.3         |
+| Kotest           | 6.3.0         |
+| readingbat-core  | 3.8.0         |
+| core-utils       | 6.1.0         |
+| kotlin-logging   | 8.0.7         |
+| detekt           | 2.0.0-alpha.8 |
+| kotlinter        | 6.0.0         |
+| Gradle           | 9.9.4         |
+| JDK toolchain    | 25            |
+
+Unchanged from 1.12.0: Kotlin, kotlin-logging, and the JDK toolchain.
+
+### Upgrade Notes
+
+- No source changes are required for forks that track this template. This release touches only `build.gradle.kts` (a comment and the test-logging fix), `gradle/libs.versions.toml`, `gradle/wrapper/gradle-wrapper.properties`, `gradle.properties`, and the docs.
+- **Keep `utils` and `readingbat` in step.** readingbat-core 3.8.0 is built on common-utils 6.1.0, and 6.x isn't binary compatible with 5.x. A fork that keeps `utils` at 5.x while taking readingbat 3.8.0 won't actually get 5.x: the BOM is an ordinary platform, not an enforced one, so Gradle lifts every common-utils module to the 6.1.0 that readingbat-core requests, and the catalog then misstates what runs. Bump both together.
+- **Forks with their own ktlint rules** should run `make lint` after pulling: Kotlinter 6.0.0 brings ktlint 1.8.0, which may flag code that 5.7.0 accepted.
+- **Re-run `./gradlew --version` after pulling** so the new wrapper (9.9.4) downloads on first use.
+- JDK 25 is still required, unchanged since 1.8.0.
+
+### Verification
+
+- `./gradlew dependencies` shows readingbat-core and readingbat-kotest at 3.8.0, prometheus-proxy at 4.11.0, Ktor (`ktor-server-core`) at 3.6.3, and Kotest at 6.3.0. Every `common-utils` module on `runtimeClasspath` and `testRuntimeClasspath` resolves to 6.1.0 with no conflict resolution. `dependencyInsight` shows prometheus-proxy 4.11.0 requesting `grpc-utils` 6.1.0 directly.
+- `make tests` (`./gradlew --rerun-tasks check`): BUILD SUCCESSFUL. All three `ContentTests` specs pass (`Test all challenges`, `Test with correct answers`, `Test individual challenges`).
+- `make lint` (`./gradlew lintKotlin detekt`): BUILD SUCCESSFUL. A forced rerun with `--warning-mode all` prints no deprecation warnings.
+- `./gradlew --rerun-tasks buildFatJar`: BUILD SUCCESSFUL and produces `build/libs/server.jar`. `java -jar build/libs/server.jar` starts in under a second, and `/`, `/content/python`, `/content/java`, and `/content/kotlin` all return 200 with no exceptions in the log.
+- `make versions` prints `All dependencies are up to date`.
+- `./gradlew --version` reports Gradle 9.9.4. Running `make upgrade-wrapper` again leaves `gradle-wrapper.jar`, `gradlew`, and `gradlew.bat` byte-for-byte unchanged, so the wrapper upgrade is complete.
+- `build/libs/readingbat-template-1.13.0.jar` shows the `gradle.properties` version bump took effect.
+
+**Full Changelog:** https://github.com/readingbat/readingbat-template/compare/1.12.0...1.13.0
+
+---
+
 ## v1.12.0 — 2026-12-02
 
 A dependency-refresh release on top of 1.11.0. There are no DSL, content, or runtime source changes. The only build change imports the common-utils BOM so that every common-utils module resolves to 5.5.0. Existing `Content.kt` definitions compile and run unchanged, and the build still targets **JDK 25**. The minor-version bump reflects the readingbat-core minor bump (3.5.0 → 3.7.0) and the Kotlin 2.5 line.
