@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.0] - 2026-12-31
+
+### Changed
+
+- Bumped `readingbat-core` / `readingbat-kotest` 3.8.0 → 3.10.0. This also moves common-utils 6.1.0 → 6.2.0, which now comes in through readingbat-core.
+- Corrected the `contentCachingEnabled` comment in `application.conf`: content is kept in the DBMS, not Redis.
+- Bumped the project version 1.13.0 → 1.14.0 in `gradle.properties`.
+
+### Removed
+
+- The common-utils BOM platform and the direct `core-utils` dependency in `build.gradle.kts`, along with the `utils`, `common-utils-bom`, and `core-utils` entries in `gradle/libs.versions.toml`. readingbat-core exposes `core-utils` to its consumers, so `Content.kt`, `ContentTests.kt`, and `HasEvens.java` compile unchanged, and the `readingbat` version now sets the common-utils version. `grpc-utils`, which only prometheus-proxy asks for, resolves to 6.1.0 while the other modules resolve to 6.2.0.
+
+### Fixed
+
+- Log lines no longer show the wrong year around New Year. `logback.xml` and `logback-test.xml` used `YYYY`, the week-based year, so 2026-12-31 was logged as 2027-12-31. They now use `yyyy`.
+
+### Security
+
+- readingbat-core 3.10.0 fixes a script injection in the class summary page: a crafted link could run script in the account of the teacher who opened it. Every readingbat-core version from 1.3.0 to 3.9.0 is affected.
+
 ## [1.13.0] - 2026-12-20
 
 ### Changed
@@ -162,6 +182,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Upgrades to Kotlin 2.1.0 / Ktor 3.0.1, `readingbat-core` 2.0.0, and various jar refreshes.
 
+[1.14.0]: https://github.com/readingbat/readingbat-template/compare/1.13.0...1.14.0
 [1.13.0]: https://github.com/readingbat/readingbat-template/compare/1.12.0...1.13.0
 [1.12.0]: https://github.com/readingbat/readingbat-template/compare/1.11.0...1.12.0
 [1.11.0]: https://github.com/readingbat/readingbat-template/compare/1.10.0...1.11.0
