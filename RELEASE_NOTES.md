@@ -1,5 +1,59 @@
 # Release Notes
 
+## v1.14.0 — 2026-12-31
+
+A security release on top of 1.13.0. It moves readingbat-core to 3.10.0, which fixes a script injection that affects teachers, and stops declaring common-utils separately. **Upgrade if teachers sign in to your site.** It also fixes the year in log dates. There are no DSL, content, or Kotlin source changes. Existing `Content.kt` definitions compile and run unchanged, and the build still targets **JDK 25**. The minor-version bump reflects the readingbat-core minor bumps (3.8.0 → 3.10.0).
+
+### Highlights
+
+- **A link to a class summary can no longer run script.** In readingbat-core 1.3.0 through 3.9.0, a crafted link could run script in the account of the teacher who opened it. 3.10.0 fixes it.
+- **readingbat-core / readingbat-kotest 3.8.0 → 3.10.0.** No call-site changes were required. This takes in two releases, [3.9.0](https://github.com/readingbat/readingbat-core/releases/tag/3.9.0) and [3.10.0](https://github.com/readingbat/readingbat-core/releases/tag/3.10.0). Beyond the security fix:
+  - A server with `dbmsEnabled` and `contentCachingEnabled` on keeps its evaluated content in PostgreSQL. A restart serves it at once, and a push to a content repo reaches the site without a restart. Both settings are off in this template's `application.conf`.
+  - A production server evaluates its challenges in the background after it starts, not the first time someone opens one.
+  - One challenge that can't be evaluated no longer breaks other pages.
+- **common-utils comes from readingbat-core.** `build.gradle.kts` no longer imports the common-utils BOM or declares `core-utils`, and the catalog no longer has a `utils` version. readingbat-core exposes `core-utils` to its consumers, so `FileSystemSource`, `GitHubRepo`, `OwnerType`, and `toDoubleQuoted` still resolve, and there is one version to bump instead of two that had to match.
+- **Log dates show the right year.** `logback.xml` and `logback-test.xml` used `YYYY`, the week-based year, which is wrong for a few days around New Year: 2026-12-31 was logged as 2027-12-31. They now use `yyyy`.
+
+### Dependencies
+
+| Library          | Version       |
+|------------------|---------------|
+| Kotlin           | 2.5.0         |
+| Ktor             | 3.6.3         |
+| Kotest           | 6.3.0         |
+| readingbat-core  | 3.10.0        |
+| core-utils       | 6.2.0 (via readingbat-core) |
+| kotlin-logging   | 8.0.7         |
+| detekt           | 2.0.0-alpha.8 |
+| kotlinter        | 6.0.0         |
+| Gradle           | 9.9.4         |
+| JDK toolchain    | 25            |
+
+Only readingbat-core and core-utils changed from 1.13.0.
+
+### Upgrade Notes
+
+- **Forks that run with a database must migrate it before deploying.** readingbat-core 3.9.0 added a `content_snapshots` table. Without it the server still starts, but builds its content each time. Follow the upgrade steps in the [3.9.0 notes](https://github.com/readingbat/readingbat-core/releases/tag/3.9.0). 3.10.0 adds no further migration.
+- **A production server needs memory at startup** to evaluate every challenge: on each start by default, or on the first start of each new readingbat-core version when content is stored. The 3.9.0 notes have measurements.
+- **Descriptions that contain HTML with Tailwind classes may look different.** The 3.10.0 stylesheet has only the classes that ReadingBat's own pages use. Markdown descriptions, like the ones in this template, don't use any.
+- **Forks with their own `logback.xml`** should check its date pattern for `YYYY` and change it to `yyyy`.
+- **Forks that added other common-utils modules** through `utils` or the BOM need to keep those catalog entries and the platform line when they merge, with `utils` at 6.2.0.
+- `grpc-utils` resolves to 6.1.0, the version prometheus-proxy 4.11.0 asks for, while the other common-utils modules resolve to 6.2.0. common-utils 6.2.0 is binary compatible with 6.1.0, and Netty still resolves to the patched 4.2.22.Final.
+- JDK 25 is still required, unchanged since 1.8.0.
+
+### Verification
+
+- `./gradlew dependencies` shows readingbat-core and readingbat-kotest at 3.10.0. Every common-utils module except `grpc-utils` resolves to 6.2.0 on `runtimeClasspath` and `testRuntimeClasspath`, and `core-utils` is on `compileClasspath` without being declared.
+- `make tests` (`./gradlew --rerun-tasks check`): BUILD SUCCESSFUL. All three `ContentTests` specs pass (`Test all challenges`, `Test with correct answers`, `Test individual challenges`).
+- `./gradlew --rerun-tasks lintKotlin detekt --warning-mode all`: BUILD SUCCESSFUL, with no deprecation warnings.
+- `./gradlew --rerun-tasks buildFatJar`: BUILD SUCCESSFUL. `java -jar build/libs/server.jar` starts in under a second. `/`, the three language pages, a group page, and one challenge page in each language all return 200, with no exceptions in the log.
+- `make versions` prints `All dependencies are up to date`.
+- `build/libs/readingbat-template-1.14.0.jar` shows the `gradle.properties` version bump took effect.
+
+**Full Changelog:** https://github.com/readingbat/readingbat-template/compare/1.13.0...1.14.0
+
+---
+
 ## v1.13.0 — 2026-12-20
 
 A dependency-refresh release on top of 1.12.0, plus a fix so test stderr reaches the console. There are no DSL, content, or runtime source changes. Existing `Content.kt` definitions compile and run unchanged, and the build still targets **JDK 25**. The minor-version bump reflects the readingbat-core minor bump (3.7.0 → 3.8.0) and the core-utils major-version jump (5.5.0 → 6.1.0).
